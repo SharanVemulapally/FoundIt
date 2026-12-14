@@ -4,8 +4,13 @@ services:
     runtime: python
     plan: free
     rootDir: backend
+
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      python manage.py shell -c "import os; from django.contrib.auth import get_user_model; U = get_user_model(); name = os.environ['DJANGO_SUPERUSER_USERNAME']; existing = U.objects.filter(username=name).first(); assert existing is None or existing.is_superuser, 'Admin username already belongs to a non-superuser'; U.objects.create_superuser(username=name, email=os.environ['DJANGO_SUPERUSER_EMAIL'], password=os.environ['DJANGO_SUPERUSER_PASSWORD']) if existing is None else None" &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
 
     envVars:
       - key: PYTHON_VERSION
@@ -21,6 +26,15 @@ services:
         fromDatabase:
           name: foundit-db
           property: connectionString
+
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: foundit_admin
+
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
 
       - key: CORS_ALLOWED_ORIGINS
         sync: false
