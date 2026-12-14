@@ -1,0 +1,4 @@
+from rest_framework.permissions import BasePermission, SAFE_METHODS
+class IsCampusAdminOrReadOnly(BasePermission):
+    def has_permission(self, request, view):
+        return request.method in SAFE_METHODS or bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))

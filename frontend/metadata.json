@@ -1,0 +1,6 @@
+{
+  "name": "FoundIt – Smart Campus Lost & Found",
+  "description": "A smarter way to reconnect lost belongings with their rightful owners across campus.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
